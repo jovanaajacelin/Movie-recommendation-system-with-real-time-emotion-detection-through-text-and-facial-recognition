@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="/">🏠 Home</a>
+        <a href="/search">🔍 Search</a>
+        <a href="/emotion">😊 Emotion-Based</a>
+        <a href="/login">🔑 Login</a>
+    </nav>
+
+    <div class="container">
+        <h1>Movie Recommendations</h1>
+        <ul id="recommendations"></ul>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const movieName = urlParams.get("movie");
+
+            if (movieName) {
+                fetch("/recommend", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ movie_name: movieName })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const recommendationsList = document.getElementById("recommendations");
+                    recommendationsList.innerHTML = "";
+
+                    if (data.error) {
+                        recommendationsList.innerHTML = `<li class='error'>${data.error}</li>`;
+                    } else {
+                        data.recommendations.forEach(movie => {
+                            recommendationsList.innerHTML += `
+                                <li>
+                                    <strong>${movie.title}</strong> <br>
+                                    🎭 Genre: ${movie.genre} <br>
+                                    🎬 Director: ${movie.director} <br>
+                                    ⭐ Cast: ${movie.cast.join(", ")} <br>
+                                    <img src="${movie.poster}" alt="${movie.title}" width="150">
+                                    <p><strong>Description:</strong> ${movie.description || "No description available"}</p>
+                                    <a href="${movie.trailer}" target="_blank" class="trailer-btn">🎬 Watch Trailer</a>
+                                </li>
+                            `;
+                        });
+                    }
+                })
+                .catch(error => console.error("❌ Fetch error:", error));
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
